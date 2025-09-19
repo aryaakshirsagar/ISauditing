@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IS Auditing: An Interactive Study Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #334155;
+        }
+        h1, h2, h3, h4, h5, h6 {
+             font-family: 'Poppins', sans-serif;
+             color: #1e293b;
+        }
+        .card {
+            background-color: #ffffff;
+            border-radius: 0.75rem;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .card:hover {
+            transform: translateY(-4px) scale(1.01);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.07);
+        }
+        .gradient-text {
+            background: linear-gradient(to right, #059669, #0284c7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .sidebar {
+             background-color: #ffffff;
+             border-right: 1px solid #e2e8f0;
+             transition: width 0.3s ease-in-out, transform 0.3s ease-in-out;
+             width: 16rem; /* w-64 */
+        }
+        .sidebar.collapsed {
+            width: 0;
+            transform: translateX(-100%);
+        }
+        .sidebar.collapsed .gradient-text, .sidebar.collapsed nav {
+            opacity: 0;
+        }
+        .sidebar-link {
+            transition: all 0.2s ease-in-out;
+            border-left: 3px solid transparent;
+            font-size: 0.9rem;
+            color: #475569;
+        }
+         .sidebar-link:hover {
+            color: #1e293b;
+            background-color: #f1f5f9;
+        }
+        .sidebar-link.active {
+            color: #059669; /* Dark Green Active Link */
+            font-weight: 600;
+            border-left-color: #059669; /* Dark Green Active Border */
+            background-color: #f0fdf4;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            border: 1px solid #e2e8f0;
+        }
+        th {
+            background-color: #f8fafc;
+        }
+        .mindmap-list { list-style: none; padding-left: 0; }
+        .mindmap-list li { position: relative; padding-left: 25px; margin-top: 8px; }
+        .mindmap-list li::before { content: ''; position: absolute; left: 0; top: 12px; border-top: 1px solid #cbd5e1; width: 18px; height: 1px; }
+        .mindmap-list li::after { content: ''; position: absolute; left: 0; top: -9px; border-left: 1px solid #cbd5e1; width: 1px; height: 100%; }
+        .mindmap-list > li { padding-left: 0; }
+        .mindmap-list > li::before, .mindmap-list > li::after { display: none; }
+        .mindmap-list ul { padding-left: 10px; }
+        .mindmap-list li:last-child::after { height: 21px; }
+
+        .flow-arrow { color: #94a3b8; }
+        .flow-box { border: 1px solid #e2e8f0; background-color: #f8fafc; }
+        main { transition: margin-left 0.3s ease-in-out; }
+        .sidebar-toggle-floating { position: fixed; top: 1rem; left: 1rem; z-index: 30; }
+    </style>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="text-slate-700">
+    <button id="sidebar-toggle-floating" class="sidebar-toggle-floating p-2 rounded-md text-slate-600 bg-white/50 backdrop-blur-sm border border-slate-200 hover:bg-slate-100 hidden md:block">
+        <i data-lucide="chevrons-right" class="w-5 h-5"></i>
+    </button>
+    <div class="flex">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="sidebar fixed top-0 left-0 z-20 h-full transform md:translate-x-0 transition-transform duration-300 ease-in-out overflow-y-auto">
+            <div class="p-4 sticky top-0 bg-white/80 backdrop-blur-lg border-b border-slate-200 flex justify-between items-center">
+                <h1 class="text-xl font-bold gradient-text">Information Security Policy and Audit</h1>
+                <button id="sidebar-toggle-main" class="p-2 rounded-md text-slate-600 hover:bg-slate-100 md:block">
+                    <i data-lucide="chevrons-left" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <nav class="mt-4 px-2 pb-4">
+                <!-- Chapters 1-7 Nav -->
+                <h2 class="px-2 text-xs font-semibold text-slate-400 uppercase tracking-wider">Chapter 1</h2>
+                <ul class="space-y-1 mt-2">
+                    <li><a href="#ch1" class="sidebar-link block py-2 px-2 rounded-md font-semibold">Intro to IS Auditing</a></li>
+                    <li><a href="#ch1-1" class="sidebar-link block py-2 pl-6 pr-2 rounded-md">1.1 Objectives</a></li>
+                    <li><a href="#ch1-2" class="sidebar-link block py-2 pl-6 pr-2 rounded-md">1.2 Structure & Reports</a></li>
+                    <li><a href="#ch1-3" class="sidebar-link block py-2 pl-6 pr-2 rounded-md">1.3 Standards</a></li>
+                    <li><a href="#ch1-4" class="sidebar-link block py-2 pl-6 pr-2 rounded-md">1.4 CAATs</a></li>
+                </ul>
+                <h2 class="mt-4 px-2 text-xs font-semibold text-slate-400 uppercase tracking-wider">Chapter 2</h2>
+                <ul class="space-y-1 mt-2">
+                    <li><a href="#ch2" class="sidebar-link block py-2 px-2 rounded-md font-semibold">Org Security & Controls</a></li>
+                    <li><a href="#ch2-1" class="sidebar-link block py-2 pl-6 pr-2 rounded-md">2.1 Physical Controls</a></li>
+                    <li><a href="#ch2-2" class="sidebar-link block py-2 pl-6 pr-2 rounded-md">2.2 Logical Controls</a></li>
+                    <li><a href="#ch2-3" class="sidebar-link block py-2 pl-6 pr-2 rounded-md">2.3 Operating Controls</a></li>
+                    <li><a href="#ch2-4" class="sidebar-link block py-2 pl-6 pr-2 rounded-md">2.4 Personnel Security</a></li>
+                    <li><a href="#ch2-5" class="sidebar-link block py-2 pl-6 pr-2 rounded-md">2.5 Application Controls</a></li>
+                </ul>
+                 <h2 class="mt-4 px-2 text-xs font-semibold text-slate-400 uppercase tracking-wider">Chapter 3</h2>
+                <ul class="space-y-1 mt-2">
+                    <li><a href="#ch3" class="sidebar-link block py-2 px-2 rounded-md font-semibold">Domains of IT Security</a></li>
+                    <li><a href="#ch3-1" class="sidebar-link block py-2 pl-6 pr-2 rounded-md">3.1 Access Policies</a></li>
+                    <li><a href="#ch3-2" class="sidebar-link block py-2 pl-6 pr-2 rounded-md">3.2 SDLC Security</a></li>
+                    <li><a href="#ch3-3" class="sidebar-link block py-2 pl-6 pr-2 rounded-md">3.3 Case Studies</a></li>
+                </ul>
+                <h2 class="mt-4 px-2 text-xs font-semibold text-slate-400 uppercase tracking-wider">Chapter 4</h2>
+                <ul class="space-y-1 mt-2">
+                     <li><a href="#ch4" class="sidebar-link block py-2 px-2 rounded-md font-semibold">Cryptography</a></li>
+                    <li><a href="#ch4-1" class="sidebar-link block py-2 pl-6 pr-2 rounded-md">4.1 Symmetric</a></li>
+                    <li><a href="#ch4-2" class="sidebar-link block py-2 pl-6 pr-2 rounded-md">4.2 Asymmetric</a></li>
+                    <li><a href="#ch4-3" class="sidebar-link block py-2 pl-6 pr-2 rounded-md">4.3 Hashing</a></li>
+                    <li><a href="#ch4-4" class="sidebar-link block py-2 pl-6 pr-2 rounded-md">4.4 Digital Signatures</a></li>
+                    <li><a href="#ch4-5" class="sidebar-link block py-2 pl-6 pr-2 rounded-md">4.5 PKI</a></li>
+                </ul>
+                 <h2 class="mt-4 px-2 text-xs font-semibold text-slate-400 uppercase tracking-wider">Chapter 5</h2>
+                <ul class="space-y-1 mt-2">
+                    <li><a href="#ch5" class="sidebar-link block py-2 px-2 rounded-md font-semibold">IT Governance</a></li>
+                    <li><a href="#ch5-1" class="sidebar-link block py-2 pl-6 pr-2 rounded-md">5.1 Concept</a></li>
+                    <li><a href="#ch5-2" class="sidebar-link block py-2 pl-6 pr-2 rounded-md">5.2 Features</a></li>
+                    <li><a href="#ch5-3" class="sidebar-link block py-2 pl-6 pr-2 rounded-md">5.3 Objectives</a></li>
+                    <li><a href="#ch5-4" class="sidebar-link block py-2 pl-6 pr-2 rounded-md">5.4 Frameworks</a></li>
+                </ul>
+                 <h2 class="mt-4 px-2 text-xs font-semibold text-slate-400 uppercase tracking-wider">Chapter 6</h2>
+                <ul class="space-y-1 mt-2">
+                    <li><a href="#ch6" class="sidebar-link block py-2 px-2 rounded-md font-semibold">Attack & Defense</a></li>
+                    <li><a href="#ch6-1" class="sidebar-link block py-2 pl-6 pr-2 rounded-md">6.1 Malware Types</a></li>
+                    <li><a href="#ch6-2" class="sidebar-link block py-2 pl-6 pr-2 rounded-md">6.2 Attack Vectors</a></li>
+                    <li><a href="#ch6-3" class="sidebar-link block py-2 pl-6 pr-2 rounded-md">6.3 Network Defense</a></li>
+                </ul>
+                 <h2 class="mt-4 px-2 text-xs font-semibold text-slate-400 uppercase tracking-wider">Chapter 7</h2>
+                <ul class="space-y-1 mt-2">
+                    <li><a href="#ch7" class="sidebar-link block py-2 px-2 rounded-md font-semibold">Security Auditing</a></li>
+                    <li><a href="#ch7-1" class="sidebar-link block py-2 pl-6 pr-2 rounded-md">7.1 Auditing Concepts</a></li>
+                    <li><a href="#ch7-2" class="sidebar-link block py-2 pl-6 pr-2 rounded-md">7.2 Standards</a></li>
+                    <li><a href="#ch7-3" class="sidebar-link block py-2 pl-6 pr-2 rounded-md">7.3 Incident Handling</a></li>
+                    <li><a href="#ch7-4" class="sidebar-link block py-2 pl-6 pr-2 rounded-md">7.4 Other Tech</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Mobile Header -->
+        <header class="md:hidden bg-white/80 backdrop-blur-lg sticky top-0 z-10 border-b border-slate-200 w-full">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16">
+                    <h1 class="text-xl font-bold gradient-text">Information Security Policy and Audit</h1>
+                    <button id="menu-btn" class="p-2 rounded-md text-slate-600 hover:bg-slate-100">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main id="main-content" class="w-full">
+             <div class="p-4 sm:p-6 lg:p-8">
+                <!-- CHAPTER 1 -->
+                <section id="ch1" class="mb-20 pt-8">
+                    <div class="text-center mb-12">
+                        <p class="text-base font-semibold text-cyan-600">Chapter 1</p>
+                        <h2 class="mt-2 text-4xl font-bold tracking-tight sm:text-5xl">Introduction to Information Security and IS Auditing</h2>
+                    </div>
+                </section>
+                <section id="ch1-1" class="mb-20">
+                    <h3 class="text-3xl font-bold mb-8 border-l-4 border-emerald-600 pl-4">1.1 Objectives of IS Audit and Control</h3>
+                    <p class="leading-relaxed mb-4">An Information Systems (IS) Audit is a formal process of collecting and evaluating evidence to determine whether an organization's information system and related operations are adequately safeguarding assets, maintaining data integrity, and operating effectively and efficiently to achieve the organization's goals or objectives. The core purpose is to provide independent assurance to management that IT risks are being managed appropriately.</p>
+                    <div class="grid md:grid-cols-2 gap-6 mt-6">
+                        <div class="card p-5"><h5 class="font-bold">Ensure Security Controls (Protect Assets)</h5><p class="text-sm mt-2">Verify that controls (technical, administrative, physical) are designed and operating effectively to protect information assets from threats like unauthorized access, modification, disclosure, or destruction.</p></div>
+                        <div class="card p-5"><h5 class="font-bold">Maintain Data Integrity</h5><p class="text-sm mt-2">Check if the data is accurate, complete, reliable, and has not been altered by unauthorized persons. This ensures that the information management relies on for decision-making is trustworthy.</p></div>
+                        <div class="card p-5"><h5 class="font-bold">Support Business Continuity</h5><p class="text-sm mt-2">Evaluate if systems are resilient and can recover from disruptions in a timely manner. This includes reviewing disaster recovery and business continuity plans.</p></div>
+                        <div class="card p-5"><h5 class="font-bold">Legal and Regulatory Compliance</h5><p class="text-sm mt-2">Ensure the organization adheres to relevant laws, regulations, and industry standards (e.g., GDPR, HIPAA, SOX, PCI-DSS).</p></div>
+                    </div>
+                </section>
+                
+                <section id="ch1-2" class="mb-20">
+                    <h3 class="text-3xl font-bold mb-8 border-l-4 border-emerald-600 pl-4">1.2 The Structure of an IS Audit and Audit Reports</h3>
+                    <div class="card p-5">
+                        <h5 class="font-bold mb-4">The IS Audit Process Flow</h5>
+                        <div class="flex flex-col md:flex-row items-center justify-between space-y-4 md:space-y-0 md:space-x-2">
+                            <div class="p-2 text-center flow-box rounded-md text-sm"><strong>1. Planning:</strong> Define scope, objectives, and criteria. Conduct risk assessment.</div>
+                            <i data-lucide="arrow-right" class="w-6 h-6 flow-arrow transform md:rotate-0 rotate-90"></i>
+                            <div class="p-2 text-center flow-box rounded-md text-sm"><strong>2. Fieldwork:</strong> Gather evidence (interviews, logs, tests).</div>
+                             <i data-lucide="arrow-right" class="w-6 h-6 flow-arrow transform md:rotate-0 rotate-90"></i>
+                            <div class="p-2 text-center flow-box rounded-md text-sm"><strong>3. Analysis:</strong> Evaluate evidence against criteria. Identify gaps.</div>
+                             <i data-lucide="arrow-right" class="w-6 h-6 flow-arrow transform md:rotate-0 rotate-90"></i>
+                            <div class="p-2 text-center flow-box rounded-md text-sm"><strong>4. Reporting:</strong> Draft report, discuss with management, finalize.</div>
+                        </div>
+                    </div>
+                     <div class="card p-5 mt-6"><h5 class="font-bold">Structure of an Audit Report</h5><p class="text-sm mt-2">The final report is a formal document that must be clear, concise, and constructive. It typically includes an Executive Summary, Objectives and Scope, Methodology, detailed Findings (often rated by risk), actionable Recommendations, and a Management Response outlining their plan to address the findings.</p></div>
+                </section>
+
+                <section id="ch1-3" class="mb-20">
+                    <h3 class="text-3xl font-bold mb-8 border-l-4 border-emerald-600 pl-4">1.3 IS Auditing Standards</h3>
+                    <p class="leading-relaxed mb-4">Standards provide a framework for conducting effective audits, ensuring consistency, accuracy, and accountability. They represent the collective wisdom of the profession.</p>
+                     <div class="space-y-4">
+                        <details class="card p-4"><summary class="font-semibold">ISACA's IS Auditing Standards</summary><p class="text-sm mt-2">The primary set of standards for IS auditors, especially those pursuing the Certified Information Systems Auditor (CISA) certification. They cover everything from audit planning and performance to reporting and follow-up.</p></details>
+                        <details class="card p-4"><summary class="font-semibold">COBIT (Control Objectives for Information and Related Technology)</summary><p class="text-sm mt-2">A comprehensive framework for the governance and management of enterprise IT. Auditors use COBIT to assess whether an organization's IT processes help achieve business objectives and manage risk.</p></details>
+                        <details class="card p-4"><summary class="font-semibold">ISO/IEC 27001</summary><p class="text-sm mt-2">The international standard for an Information Security Management System (ISMS). An audit against this standard determines if an organization's ISMS is compliant and effective.</p></details>
+                    </div>
+                </section>
+                
+                 <section id="ch1-4" class="mb-20">
+                    <h3 class="text-3xl font-bold mb-8 border-l-4 border-emerald-600 pl-4">1.4 Computer-Assisted Audit Tools (CAATs)</h3>
+                    <p class="leading-relaxed mb-4">CAATs are software tools used by auditors to automate and simplify the audit process, especially when dealing with large volumes of data.</p>
+                    <div class="card p-5"><h5 class="font-bold">Types of CAATs</h5><ul class="mt-2 text-sm list-disc list-inside space-y-1"><li><strong>Data Analysis Tools (e.g., ACL, IDEA, Excel):</strong> Used for querying, sampling, and analyzing large datasets to find anomalies, duplicates, or patterns of fraud.</li><li><strong>Network Security Scanners (e.g., Nessus, OpenVAS):</strong> Automatically scan networks and systems for known vulnerabilities, such as unpatched software or weak configurations.</li><li><strong>Audit Management Software (e.g., TeamMate, Pentana):</strong> Helps manage the entire audit lifecycle, from planning and workpaper documentation to reporting and issue tracking.</li></ul></div>
+                </section>
+
+                <!-- CHAPTER 2 -->
+                 <section id="ch2" class="mb-20 pt-16">
+                    <div class="text-center mb-12"><p class="text-base font-semibold text-cyan-600">Chapter 2</p><h2 class="mt-2 text-4xl font-bold tracking-tight sm:text-5xl">Organization Security and Controls</h2></div>
+                </section>
+                <section id="ch2-1" class="mb-20">
+                    <h3 class="text-3xl font-bold mb-8 border-l-4 border-emerald-600 pl-4">2.1 Physical Security Controls</h3>
+                    <div class="card p-5 mt-6"><h5 class="font-bold">2.1.1 Contingency Plan</h5><p class="text-sm mt-2">A comprehensive plan that includes a Business Impact Analysis (BIA) to identify critical functions, risk assessments, and recovery strategies. It's a proactive measure to ensure business resilience.</p></div>
+                    <div class="card p-5 mt-6"><h5 class="font-bold">2.1.2 Disaster Recovery and Reconstruction</h5><p class="text-sm mt-2">This is the reactive component of a contingency plan. Key metrics include Recovery Time Objective (RTO), the maximum acceptable downtime, and Recovery Point Objective (RPO), the maximum acceptable data loss.</p></div>
+                </section>
+                
+                <section id="ch2-2" class="mb-20">
+                     <h3 class="text-3xl font-bold mb-8 border-l-4 border-emerald-600 pl-4">2.2 Logical Security Controls</h3>
+                     <div class="card p-5"><h5 class="font-bold">2.2.1 Operating System Security and Access Control</h5><p class="text-sm mt-2">These are software-based controls that protect data and system resources. This includes user authentication (passwords, MFA), authorization (permissions), creating audit trails (logs), and timely patch management to close security holes.</p></div>
+                </section>
+
+                 <section id="ch2-3" class="mb-20">
+                     <h3 class="text-3xl font-bold mb-8 border-l-4 border-emerald-600 pl-4">2.3 Operating Controls</h3>
+                     <div class="card p-5"><h5 class="font-bold">2.3.1 Segregation of Duties (SoD)</h5><p class="text-sm mt-2">A fundamental internal control that separates critical tasks to prevent fraud and error. For example, the person who can approve a payment should not be the same person who can issue the payment.</p></div>
+                     <div class="card p-5 mt-6"><h5 class="font-bold">2.3.2 Monitoring and Logging Controls</h5><p class="text-sm mt-2">Monitoring provides real-time oversight (e.g., a security dashboard), while logging creates a historical record of events. Effective logs are essential for forensic investigation after an incident.</p></div>
+                </section>
+
+                 <section id="ch2-4" class="mb-20">
+                    <h3 class="text-3xl font-bold mb-8 border-l-4 border-emerald-600 pl-4">2.4 Personnel Security and Management Practices</h3>
+                    <div class="card p-5 mt-6"><h5 class="font-bold">2.4.1 User Training and Incident Reporting</h5><p class="text-sm mt-2">The "human firewall" is a critical layer of defense. Regular training on security awareness, phishing detection, and proper data handling is essential. A clear, blame-free incident reporting process encourages employees to report suspicious activity quickly.</p></div>
+                    <div class="card p-5 mt-6"><h5 class="font-bold">2.4.2 Third-Party Access and Outsourcing</h5><p class="text-sm mt-2">Managing risks from vendors, contractors, and partners is crucial. This requires strong contracts with clear security requirements (SLAs), NDAs, and the right to audit the third party. Access should be limited to only what is necessary and monitored closely.</p></div>
+                </section>
+
+                <section id="ch2-5" class="mb-20">
+                    <h3 class="text-3xl font-bold mb-8 border-l-4 border-emerald-600 pl-4">2.5 Application Software Control</h3>
+                    <div class="card p-5 mt-6"><h5 class="font-bold">2.5.1 Software Development Control</h5><p class="text-sm mt-2">Implementing a Secure Software Development Lifecycle (SDLC) where security is integrated into every phase, from design (threat modeling) to development (secure coding) and testing (SAST/DAST).</p></div>
+                    <div class="card p-5 mt-6"><h5 class="font-bold">2.5.2 Input, Processing, and Output Control</h5><p class="text-sm mt-2">These controls ensure data integrity within an application. <strong>Input controls</strong> validate data before entry. <strong>Processing controls</strong> ensure data is handled correctly. <strong>Output controls</strong> ensure reports are accurate and distributed only to authorized individuals.</p></div>
+                </section>
+                
+                <!-- CHAPTER 3 -->
+                <section id="ch3" class="mb-20 pt-16">
+                    <div class="text-center mb-12"><p class="text-base font-semibold text-cyan-600">Chapter 3</p><h2 class="mt-2 text-4xl font-bold tracking-tight sm:text-5xl">Domains of IT Security</h2></div>
+                </section>
+                <section id="ch3-1" class="mb-20">
+                    <h3 class="text-3xl font-bold mb-8 border-l-4 border-emerald-600 pl-4">3.1 User / Accepted Usage / Access Policies</h3>
+                    <p class="leading-relaxed mb-4">Policies are the foundation of a security program. They define the rules and expectations for users, systems, and data.</p>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="card p-4"><h5 class="font-bold">User Access Control</h5><p class="text-sm">Defines who can access what, based on the Principle of Least Privilege. Often implemented via Role-Based Access Control (RBAC).</p></div>
+                        <div class="card p-4"><h5 class="font-bold">Accepted Usage Policy (AUP)</h5><p class="text-sm">Specifies what users are allowed and not allowed to do with company assets (e.g., no personal use of work email, no illegal downloads).</p></div>
+                         <div class="card p-4"><h5 class="font-bold">Physical Access</h5><p class="text-sm">Controls access to sensitive areas like data centers using locks, badges, and biometrics.</p></div>
+                         <div class="card p-4"><h5 class="font-bold">Third-Party Access</h5><p class="text-sm">Defines rules for vendors and contractors, requiring risk assessments, contracts, and limited, monitored access.</p></div>
+                    </div>
+                </section>
+                
+                 <section id="ch3-2" class="mb-20">
+                     <h3 class="text-3xl font-bold mb-8 border-l-4 border-emerald-600 pl-4">3.2 Software Development and Acquisition</h3>
+                     <div class="card p-5"><h5 class="font-bold">Secure Software Development</h5><p class="text-sm mt-2">Integrating security into every stage of the SDLC, from threat modeling during design to security testing before deployment. This "shift-left" approach is more effective and cheaper than fixing vulnerabilities in production.</p></div>
+                     <div class="card p-5 mt-6"><h5 class="font-bold">Acquisition of Software and Hardware</h5><p class="text-sm mt-2">Requires a formal procurement process that includes security evaluations of vendors and products. The goal is to avoid acquiring software with built-in backdoors, vulnerabilities, or licensing issues.</p></div>
+                 </section>
+
+                 <section id="ch3-3" class="mb-20">
+                     <h3 class="text-3xl font-bold mb-8 border-l-4 border-emerald-600 pl-4">3.3 Domains-Related Security Case Studies</h3>
+                     <div class="space-y-4">
+                        <div class="card p-4"><h5 class="font-bold">Case Study 1: User Access Violation</h5><p class="text-sm">A bank employee with excessive permissions accessed and leaked customer data. The root cause was a failure to enforce the Principle of Least Privilege and a lack of access logging. <strong>Solution:</strong> Implement RBAC and conduct regular access reviews.</p></div>
+                        <div class="card p-4"><h5 class="font-bold">Case Study 2: Email Phishing Attack</h5><p class="text-sm">An employee clicked a malicious link in an email, which installed ransomware. The root cause was a lack of user awareness. <strong>Solution:</strong> Implement user awareness training, email filtering, and an incident response plan.</p>
+                     </div>
+                 </section>
+                 
+                <!-- CHAPTER 4 -->
+                <section id="ch4" class="mb-20 pt-16">
+                    <div class="text-center mb-12"><p class="text-base font-semibold text-cyan-600">Chapter 4</p><h2 class="mt-2 text-4xl font-bold tracking-tight sm:text-5xl">Basics of Cryptographic Technologies</h2></div>
+                    <div class="card p-4 sm:p-6 mb-12"><h3 class="font-semibold text-center mb-2">Chapter 4 Mind Map</h3><div class="p-2 sm:p-4 text-sm sm:text-base"><ul class="mindmap-list"><li><strong class="text-base text-slate-800">Cryptography</strong><ul><li>4.1 Symmetric (One Key)</li><li>4.2 Asymmetric (Two Keys)</li><li>4.3 Hashing (One-Way)</li><li>4.4 Digital Signatures</li><li>4.5 PKI (Trust Framework)</li></ul></li></ul></div></div>
+                </section>
+                <section id="ch4-1" class="mb-20">
+                    <h3 class="text-3xl font-bold mb-8 border-l-4 border-emerald-600 pl-4">4.1 Symmetric Encryption</h3>
+                    <p class="leading-relaxed mb-4">A cryptographic system where the **same secret key** is used for both encryption and decryption. It's like having a physical lock and key; anyone with the key can both lock and unlock the box.</p>
+                    <div class="card p-5"><h5 class="font-bold">Key Characteristics</h5><ul class="mt-2 text-sm list-disc list-inside space-y-1"><li><strong>Fast and Efficient:</strong> Computationally less intensive, making it ideal for encrypting large volumes of data (e.g., entire hard drives, large files).</li><li><strong>Key Distribution Problem:</strong> The biggest challenge is securely sharing the secret key with the recipient without it being intercepted.</li><li><strong>Common Algorithms:</strong> AES (Advanced Encryption Standard) is the modern standard, replacing the older, insecure DES.</li></ul></div>
+                </section>
+                <section id="ch4-2" class="mb-20">
+                    <h3 class="text-3xl font-bold mb-8 border-l-4 border-emerald-600 pl-4">4.2 Asymmetric Encryption</h3>
+                    <p class="leading-relaxed mb-4">Also known as public-key cryptography, this system uses a pair of mathematically linked keys: a **public key** for encryption and a **private key** for decryption. The public key can be shared with anyone, but the private key must be kept secret by its owner.</p>
+                     <div class="card p-5 mt-6"><h5 class="font-bold">Symmetric vs. Asymmetric Flow</h5><div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 text-center text-sm"><div class="flow-box p-4 rounded-md"><strong>Symmetric</strong><p class="mt-2">Plaintext → Encrypt (Secret Key) → Ciphertext → Decrypt (Same Secret Key) → Plaintext</p></div><div class="flow-box p-4 rounded-md"><strong>Asymmetric</strong><p class="mt-2">Plaintext → Encrypt (Public Key) → Ciphertext → Decrypt (Private Key) → Plaintext</p></div></div></div>
+                </section>
+                <section id="ch4-3" class="mb-20">
+                    <h3 class="text-3xl font-bold mb-8 border-l-4 border-emerald-600 pl-4">4.3 Basics of Message Authentication and Cryptographic Hash Functions</h3>
+                    <p class="leading-relaxed mb-4">A hash function is a one-way mathematical algorithm that takes an input of any size and produces a fixed-size string of characters, known as a hash value or digest. It is computationally infeasible to reverse the process.</p>
+                     <div class="card p-5"><h5 class="font-bold">Key Properties of Hash Functions</h5><ul class="mt-2 text-sm list-disc list-inside space-y-1"><li><strong>One-Way:</strong> Easy to compute the hash from the input, but impossible to compute the input from the hash.</li><li><strong>Deterministic:</strong> The same input will always produce the same hash.</li><li><strong>Collision Resistant:</strong> It should be extremely difficult to find two different inputs that produce the same hash.</li><li><strong>Common Use Case:</strong> Storing passwords. Systems store the hash of a password, not the password itself. When you log in, the system hashes the password you entered and compares it to the stored hash.</li></ul></div>
+                </section>
+                <section id="ch4-4" class="mb-20">
+                    <h3 class="text-3xl font-bold mb-8 border-l-4 border-emerald-600 pl-4">4.4 Digital Signatures and Digital Certificates</h3>
+                    <p class="leading-relaxed mb-4">Digital signatures use asymmetric cryptography to provide authenticity, integrity, and non-repudiation for digital messages.</p>
+                    <div class="card p-5"><h5 class="font-bold mb-4">How a Digital Signature Works</h5><div class="flex flex-col md:flex-row items-center justify-between space-y-4 md:space-y-0 md:space-x-2 text-sm text-center"><div class="p-2 flow-box rounded-md">1. Hash the message</div><i data-lucide="arrow-right" class="w-6 h-6 flow-arrow transform md:rotate-0 rotate-90"></i><div class="p-2 flow-box rounded-md">2. Encrypt the hash with the sender's **Private Key**</div><i data-lucide="arrow-right" class="w-6 h-6 flow-arrow transform md:rotate-0 rotate-90"></i><div class="p-2 flow-box rounded-md">3. Attach the encrypted hash (signature) to the message</div></div></div>
+                    <p class="leading-relaxed my-4">A **Digital Certificate** is an electronic document issued by a trusted Certificate Authority (CA) that binds a public key to an identity (e.g., a person or a website), allowing others to trust that the public key is legitimate.</p>
+                </section>
+                <section id="ch4-5" class="mb-20">
+                    <h3 class="text-3xl font-bold mb-8 border-l-4 border-emerald-600 pl-4">4.5 Public-Key Infrastructure (PKI) & Web of Trust</h3>
+                    <p class="leading-relaxed mb-4">**PKI** is the framework of hardware, software, policies, and standards used to create, manage, distribute, use, store, and revoke digital certificates. It's the system that makes SSL/TLS on the web possible. A **Web of Trust** is a decentralized alternative where individuals, rather than a central CA, vouch for each other's identities by cross-signing keys.</p>
+                </section>
+
+                <!-- CHAPTER 5 -->
+                <section id="ch5" class="mb-20 pt-16">
+                    <div class="text-center mb-12"><p class="text-base font-semibold text-cyan-600">Chapter 5</p><h2 class="mt-2 text-4xl font-bold tracking-tight sm:text-5xl">IT Governance</h2></div>
+                     <div class="card p-4 sm:p-6 mb-12"><h3 class="font-semibold text-center mb-2">Chapter 5 Mind Map</h3><div class="p-2 sm:p-4 text-sm sm:text-base"><ul class="mindmap-list"><li><strong class="text-base text-slate-800">IT Governance</strong><ul><li>5.1 Concept & Purpose</li><li>5.2 Features (e.g., Alignment)</li><li>5.3 Objectives & Dimensions</li><li>5.4 Frameworks<ul><li>COBIT</li><li>ISO 27001/2</li></ul></li></ul></li></ul></div></div>
+                </section>
+                <section id="ch5-1" class="mb-20">
+                    <h3 class="text-3xl font-bold mb-8 border-l-4 border-emerald-600 pl-4">5.1 Concept of IT Governance</h3>
+                    <p class="leading-relaxed mb-4">IT Governance is a subset of corporate governance focused on ensuring IT systems support the organization's goals, deliver value, and manage risks effectively. It's about making sure IT is an asset, not just a cost center.</p>
+                </section>
+                <section id="ch5-2" class="mb-20">
+                    <h3 class="text-3xl font-bold mb-8 border-l-4 border-emerald-600 pl-4">5.2 Features of Good IT Governance</h3>
+                    <div class="card p-5"><p class="text-sm mt-2">Good IT Governance is characterized by Strategic Alignment (IT supports business goals), Value Delivery (IT investments provide real benefits), Risk Management, Resource Management, and Performance Measurement.</p></div>
+                </section>
+                 <section id="ch5-3" class="mb-20">
+                    <h3 class="text-3xl font-bold mb-8 border-l-4 border-emerald-600 pl-4">5.3 Objectives and Dimensions</h3>
+                     <p class="leading-relaxed mb-4">The primary objective is to direct IT endeavors to ensure that IT's performance meets the objectives set by the business strategy. This is achieved across several key dimensions.</p>
+                </section>
+                <section id="ch5-4" class="mb-20">
+                    <h3 class="text-3xl font-bold mb-8 border-l-4 border-emerald-600 pl-4">5.4 Introduction to IT Governance Frameworks</h3>
+                    <div class="space-y-4">
+                        <details class="card p-4"><summary class="font-semibold">A. COBIT</summary><p class="text-sm mt-2">A leading framework from ISACA that provides a comprehensive set of controls and processes for managing and governing enterprise IT. It separates governance (Evaluate, Direct, Monitor) from management (Align, Plan, Organize, etc.).</p></details>
+                        <details class="card p-4"><summary class="font-semibold">B. ISO/IEC 27001 and ISO/IEC 27002</summary><p class="text-sm mt-2">ISO 27001 specifies the requirements for an ISMS, while ISO 27002 provides a code of practice with detailed guidance on implementing security controls.</p></details>
+                    </div>
+                </section>
+
+                <!-- CHAPTER 6 -->
+                 <section id="ch6" class="mb-20 pt-16">
+                    <div class="text-center mb-12"><p class="text-base font-semibold text-cyan-600">Chapter 6</p><h2 class="mt-2 text-4xl font-bold tracking-tight sm:text-5xl">Host Security & Network Security – Attack & Defense</h2></div>
+                    <div class="card p-4 sm:p-6 mb-12"><h3 class="font-semibold text-center mb-2">Chapter 6 Mind Map</h3><div class="p-2 sm:p-4 text-sm sm:text-base"><ul class="mindmap-list"><li><strong class="text-base text-slate-800">Attack & Defense</strong><ul><li>6.1 Malware Types</li><li>6.2 Network Attacks<ul><li>Host-based</li><li>Network-based</li><li>Web-based</li></ul></li><li>6.3 Network Defense<ul><li>IDS/Firewalls</li><li>IPSec/DNSSEC</li><li>IPv6</li><li>Cloud Security</li></ul></li></ul></li></ul></div></div>
+                </section>
+                <section id="ch6-1" class="mb-20">
+                    <h3 class="text-3xl font-bold mb-8 border-l-4 border-emerald-600 pl-4">6.1 Virus, Worm, Trojan Horse, Rootkit, Stealth</h3>
+                    <div class="card p-4 overflow-x-auto"><table class="min-w-full text-sm"><thead><tr><th>Threat</th><th>Description</th><th>How it Spreads</th></tr></thead><tbody><tr><td>Virus</td><td>Attaches to a host file.</td><td>Requires user action (e.g., running the infected file).</td></tr><tr><td>Worm</td><td>Self-replicating malware.</td><td>Spreads automatically across networks without user action.</td></tr><tr><td>Trojan Horse</td><td>Disguises itself as legitimate software.</td><td>Does not self-replicate; tricks user into installing it.</td></tr><tr><td>Rootkit</td><td>Hides malicious processes from the OS.</td><td>Installed by another malware or attacker to maintain access.</td></tr></tbody></table></div>
+                </section>
+                <section id="ch6-2" class="mb-20">
+                     <h3 class="text-3xl font-bold mb-8 border-l-4 border-emerald-600 pl-4">6.2 Network Attacks</h3>
+                     <p class="leading-relaxed mb-4">Attacks can target individual hosts, the network itself, or web applications.</p>
+                </section>
+                <section id="ch6-3" class="mb-20">
+                    <h3 class="text-3xl font-bold mb-8 border-l-4 border-emerald-600 pl-4">6.3 Network Defense</h3>
+                     <div class="card p-5"><h5 class="font-bold">6.3.1 Intrusion Detection Systems (IDS) & Firewalls</h5><p class="text-sm mt-2">A **Firewall** is a barrier that filters traffic based on rules. An **IDS** is a listening device that detects suspicious activity and sends an alert. An **Intrusion Prevention System (IPS)** is an active device that can both detect and block attacks in real-time.</p></div>
+                </section>
+
+                <!-- CHAPTER 7 -->
+                <section id="ch7" class="mb-20 pt-16">
+                    <div class="text-center mb-12"><p class="text-base font-semibold text-cyan-600">Chapter 7</p><h2 class="mt-2 text-4xl font-bold tracking-tight sm:text-5xl">Information System Security Auditing and Other Security Technologies</h2></div>
+                </section>
+                <section id="ch7-1" class="mb-20">
+                    <h3 class="text-3xl font-bold mb-8 border-l-4 border-emerald-600 pl-4">7.1 Auditing Concepts: Need, Standards, Performance</h3>
+                    <p class="leading-relaxed mb-4">Auditing provides management with assurance that security controls are in place and working as intended. It is a critical component of governance and risk management.</p>
+                </section>
+                 <section id="ch7-2" class="mb-20">
+                    <h3 class="text-3xl font-bold mb-8 border-l-4 border-emerald-600 pl-4">7.2 Security Auditing and Security Standards</h3>
+                     <p class="leading-relaxed mb-4">Security auditing measures an organization's security posture against a defined set of criteria, which are often derived from established security standards like ISO 27001, NIST, or PCI-DSS.</p>
+                </section>
+                 <section id="ch7-3" class="mb-20">
+                    <h3 class="text-3xl font-bold mb-8 border-l-4 border-emerald-600 pl-4">7.3 Incident Handling and Computer Forensic</h3>
+                    <div class="card p-5">
+                        <h5 class="font-bold mb-4">The Incident Handling Lifecycle</h5>
+                        <div class="flex flex-col md:flex-row items-center justify-between space-y-4 md:space-y-0 md:space-x-2 text-sm text-center">
+                            <div class="p-2 flow-box rounded-md">1. Preparation</div><i data-lucide="arrow-right" class="w-6 h-6 flow-arrow transform md:rotate-0 rotate-90"></i>
+                            <div class="p-2 flow-box rounded-md">2. Detection</div><i data-lucide="arrow-right" class="w-6 h-6 flow-arrow transform md:rotate-0 rotate-90"></i>
+                            <div class="p-2 flow-box rounded-md">3. Containment</div><i data-lucide="arrow-right" class="w-6 h-6 flow-arrow transform md:rotate-0 rotate-90"></i>
+                            <div class="p-2 flow-box rounded-md">4. Eradication</div><i data-lucide="arrow-right" class="w-6 h-6 flow-arrow transform md:rotate-0 rotate-90"></i>
+                            <div class="p-2 flow-box rounded-md">5. Recovery</div><i data-lucide="arrow-right" class="w-6 h-6 flow-arrow transform md:rotate-0 rotate-90"></i>
+                            <div class="p-2 flow-box rounded-md">6. Lessons Learned</div>
+                        </div>
+                    </div>
+                     <div class="card p-5 mt-6"><h5 class="font-bold">Computer Forensics</h5><p class="text-sm mt-2">The process of preserving, identifying, extracting, and documenting computer evidence for legal use. It requires specialized tools and strict adherence to the "chain of custody" to ensure evidence is admissible in court.</p></div>
+                </section>
+                <section id="ch7-4" class="mb-20">
+                    <h3 class="text-3xl font-bold mb-8 border-l-4 border-emerald-600 pl-4">7.4 Other Security Technologies Including Blockchain</h3>
+                    <div class="card p-5"><h5 class="font-bold">Emerging Security Technologies</h5><ul class="mt-2 text-sm list-disc list-inside space-y-1"><li><strong>Blockchain:</strong> A distributed ledger that provides immutability and transparency, used for secure transactions and digital identity.</li><li><strong>AI & Machine Learning:</strong> Used for advanced threat detection, identifying anomalies in user behavior or network traffic that signature-based tools would miss.</li><li><strong>Zero Trust Security:</strong> A modern security model based on the principle of "never trust, always verify."</li></ul></div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // Sidebar toggle logic
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('main-content');
+        const mainSidebarToggleBtn = document.getElementById('sidebar-toggle-main');
+        const floatingSidebarToggleBtn = document.getElementById('sidebar-toggle-floating');
+        const mobileMenuBtn = document.getElementById('menu-btn');
+
+        const collapseSidebar = () => {
+            sidebar.classList.add('collapsed');
+            if(window.innerWidth >= 768) {
+                mainContent.style.marginLeft = '0';
+                floatingSidebarToggleBtn.classList.remove('hidden');
+            }
+            localStorage.setItem('sidebarState', 'collapsed');
+        };
+
+        const expandSidebar = () => {
+            sidebar.classList.remove('collapsed');
+             if(window.innerWidth >= 768) {
+                mainContent.style.marginLeft = '16rem';
+                floatingSidebarToggleBtn.classList.add('hidden');
+            }
+            localStorage.setItem('sidebarState', 'expanded');
+        };
+
+        mainSidebarToggleBtn.addEventListener('click', collapseSidebar);
+        floatingSidebarToggleBtn.addEventListener('click', expandSidebar);
+        
+        mobileMenuBtn.addEventListener('click', () => {
+             sidebar.classList.remove('collapsed');
+             sidebar.classList.toggle('-translate-x-full');
+        });
+
+        if (localStorage.getItem('sidebarState') === 'collapsed' && window.innerWidth >= 768) {
+            collapseSidebar();
+        } else {
+            expandSidebar();
+        }
+        
+        if(window.innerWidth < 768) {
+            sidebar.classList.add('-translate-x-full');
+            mainContent.style.marginLeft = '0';
+        }
+        
+        const sections = document.querySelectorAll('main section[id]');
+        const navLinks = document.querySelectorAll('.sidebar-link');
+        const observer = new IntersectionObserver((entries) => {
+            let visibleSections = [];
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    visibleSections.push(entry.target.id);
+                }
+            });
+
+            if (visibleSections.length > 0) {
+                const activeId = visibleSections[0];
+                navLinks.forEach(link => {
+                    const linkHref = link.getAttribute('href').substring(1);
+                    if (linkHref === activeId) {
+                        link.classList.add('active');
+                    } else {
+                        link.classList.remove('active');
+                    }
+                });
+            }
+        }, { rootMargin: "0px 0px -80% 0px" });
+        sections.forEach(section => { observer.observe(section); });
+    </script>
+</body>
+</html>
+
+
